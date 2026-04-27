@@ -1,0 +1,3523 @@
+{
+  "name": "OTICA",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4fdae05c-e3d6-48ee-b07e-7c6eb226cad9",
+              "name": "NomeCliente",
+              "value": "={{ $('Whatsapp').item.json.body.data.pushName }}",
+              "type": "string"
+            },
+            {
+              "id": "9b3bab66-690c-433b-834a-e9e2af952134",
+              "name": "Telefone",
+              "value": "={{ $('Whatsapp').item.json.body.data.key.remoteJid }}",
+              "type": "string"
+            },
+            {
+              "id": "7d8abbb7-0a0e-4af5-8d16-90f703342658",
+              "name": "Origem",
+              "value": "={{ $('Whatsapp').item.json.body.data.key.fromMe }}",
+              "type": "string"
+            },
+            {
+              "id": "9b14673a-5559-4d19-b28b-02e1f7c0a2bd",
+              "name": "Mensagem",
+              "value": "={{ $('Whatsapp').item.json.body.data.message.conversation }}",
+              "type": "string"
+            },
+            {
+              "id": "a3a22b83-e5d1-4343-9233-8344b15743f1",
+              "name": "Tipo de mensagem",
+              "value": "={{ $('Whatsapp').item.json.body.data.messageType }}",
+              "type": "string"
+            },
+            {
+              "id": "6f8b6d73-4bc4-4aa4-8136-a4cce14f1908",
+              "name": "ID mensagem",
+              "value": "={{ $('Whatsapp').item.json.body.data.key.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1504,
+        160
+      ],
+      "id": "f26822fc-115e-4611-a632-dae664e46a48",
+      "name": "Filtrando Campos",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4e97e6fb-01e4-42f5-8bf3-53ecd2d2084d",
+              "leftValue": "={{ $json.Origem }}",
+              "rightValue": "false",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1664,
+        160
+      ],
+      "id": "b0898b2e-b7e0-4722-b2e8-b082e38fb462",
+      "name": "Se mensagem não for do assistente",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "otica-test",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        1024,
+        160
+      ],
+      "id": "36245347-4794-4547-9299-696762268279",
+      "name": "Whatsapp",
+      "webhookId": "71be5ed6-c16c-4a9f-8fc7-d302f5ceb21a"
+    },
+    {
+      "parameters": {
+        "amount": 3
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        6416,
+        336
+      ],
+      "id": "d034f748-e48c-4265-9be5-a2c5b16ad983",
+      "name": "EsperaFinal",
+      "webhookId": "be4a96e2-2c96-445e-afee-279e0bfcccb2"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "OTICA SION",
+        "remoteJid": "={{ $('Filtrando Campos').item.json.Telefone }}",
+        "messageText": "={{ $('Valores Campos').item.json.mensagem }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        6240,
+        336
+      ],
+      "id": "f3499f6d-e4b2-4bb8-ac9f-397fe9bd69cd",
+      "name": "Enviar texto Final",
+      "credentials": {
+        "evolutionApi": {
+          "id": "0MA8oWDPMVFvANAM",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "OTICA SION",
+        "remoteJid": "={{ $json.Telefone }}",
+        "messageText": "=Me desculpa mas ainda não sou capaz de reconhecer e entender mensagens de imagens/vídeoss ou outros formatos, ainda estou em desenvolvimento, obrigado pela compreensão!!😊 Para continuarmos o atendimento me mande mensagens de texto por favor.",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        3296,
+        16
+      ],
+      "id": "f03829c7-b8fb-4b7d-88af-13528224ba85",
+      "name": "Enviar Mensagem de Aviso",
+      "credentials": {
+        "evolutionApi": {
+          "id": "0MA8oWDPMVFvANAM",
+          "name": "Evolution account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "=status_atendimento",
+        "key": "=status_atendimento_{{ $json.Telefone }}",
+        "options": {
+          "dotNotation": false
+        }
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        2384,
+        16
+      ],
+      "id": "c1f7ea2a-4e41-4ecd-b40d-aeb1b4993b0f",
+      "name": "Busca Status",
+      "alwaysOutputData": false,
+      "credentials": {
+        "redis": {
+          "id": "SGKfC5MDPRPK2vZw",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.status_atendimento }}",
+                    "rightValue": "em_atendimento",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "81645891-0492-4585-87bb-7f1f8e31ff9c"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Status"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "140d4d59-9425-450e-af81-fd0063d14fc7",
+                    "leftValue": "={{ $json['Tipo de mensagem'] }}",
+                    "rightValue": "imageMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "TipoMensagem"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c3b82de6-9473-4f47-a9a3-d03813143649",
+                    "leftValue": "={{ $json.Telefone }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Telefone"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        3056,
+        0
+      ],
+      "id": "c1362fcc-63fd-43af-a6a1-d972b0fa8672",
+      "name": "Switch",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fbafa045-59e5-4be1-8394-81973ee0a7db",
+              "name": "NomeCliente",
+              "value": "={{ $('Se mensagem não for do assistente').item.json.NomeCliente }}",
+              "type": "string"
+            },
+            {
+              "id": "c909129d-1e43-42aa-8066-b292505bce49",
+              "name": "Telefone",
+              "value": "={{ $('Se mensagem não for do assistente').item.json.Telefone }}",
+              "type": "string"
+            },
+            {
+              "id": "181594d1-434f-4700-bce9-7fa3650cdade",
+              "name": "Origem",
+              "value": "={{ $('Se mensagem não for do assistente').item.json.Origem }}",
+              "type": "string"
+            },
+            {
+              "id": "a072ecfa-3657-472e-897b-196b84596fef",
+              "name": "Mensagem",
+              "value": "={{ $('Se mensagem não for do assistente').item.json.Mensagem }}",
+              "type": "string"
+            },
+            {
+              "id": "69df166a-9e40-4a85-bf73-00059653d5ec",
+              "name": "Tipo de mensagem",
+              "value": "={{ $('Se mensagem não for do assistente').item.json['Tipo de mensagem'] }}",
+              "type": "string"
+            },
+            {
+              "id": "8dc0aa53-1816-4754-b7f5-14a37fd8f32f",
+              "name": "ID mensagem",
+              "value": "={{ $('Se mensagem não for do assistente').item.json['ID mensagem'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2224,
+        16
+      ],
+      "id": "cfbacdbe-35fa-4cb5-bfc4-fdfd084d51cc",
+      "name": "Manter Consistencia",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ed8d1759-cb11-4479-9b04-46a87e1157a0",
+              "name": "Nome Cliente",
+              "value": "={{ $json.nome }}",
+              "type": "string"
+            },
+            {
+              "id": "4ef2796f-c359-4b0c-9e82-bf13b4951dc7",
+              "name": "Endereco",
+              "value": "={{ $json.endereco }}",
+              "type": "string"
+            },
+            {
+              "id": "32421dd4-2a74-4248-a606-b7e014d1ab5e",
+              "name": "status_atendimento",
+              "value": "={{ $('Busca Status').item.json.status_atendimento }}",
+              "type": "string"
+            },
+            {
+              "id": "74ea8cdd-55eb-44b0-9968-fa1baafef031",
+              "name": "Telefone",
+              "value": "={{ $('Manter Consistencia').item.json.Telefone }}",
+              "type": "string"
+            },
+            {
+              "id": "5760c43d-6dc4-4cdd-a94f-98f2714a2f7c",
+              "name": "Origem",
+              "value": "={{ $('Manter Consistencia').item.json.Origem }}",
+              "type": "string"
+            },
+            {
+              "id": "63e1c0dd-7a1a-4fd3-b7f3-9420c21b97b1",
+              "name": "text",
+              "value": "={{ $('Manter Consistencia').item.json.Mensagem }}",
+              "type": "string"
+            },
+            {
+              "id": "3bb3f3fa-ecd0-4529-8efc-9fc2492a75c2",
+              "name": "Tipo de mensagem",
+              "value": "={{ $('Manter Consistencia').item.json['Tipo de mensagem'] }}",
+              "type": "string"
+            },
+            {
+              "id": "ba21a51d-69eb-4156-9745-dd97138be0c8",
+              "name": "ID mensagem",
+              "value": "={{ $('Manter Consistencia').item.json['ID mensagem'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2912,
+        16
+      ],
+      "id": "ea4d58cd-a224-4599-acc9-77e3041f7434",
+      "name": "Assegurando Status",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Switch').item.json.Telefone }}",
+        "sessionTTL": 300,
+        "contextWindowLength": 50
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryRedisChat",
+      "typeVersion": 1.5,
+      "position": [
+        4080,
+        384
+      ],
+      "id": "0f07bb72-9a15-4c47-93e1-68b428ff4085",
+      "name": "RedisBD",
+      "credentials": {
+        "redis": {
+          "id": "SGKfC5MDPRPK2vZw",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "operation": "read-messages",
+        "instanceName": "=OTICA SION",
+        "remoteJid": "={{ $('Filtrando Campos').item.json.Telefone }}",
+        "messageId": "={{ $('Whatsapp').item.json.body.data.key.id }}"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        6048,
+        336
+      ],
+      "id": "2421792b-c81a-4eef-9013-838f692a4176",
+      "name": "Marcar mensagens como lidas",
+      "credentials": {
+        "evolutionApi": {
+          "id": "0MA8oWDPMVFvANAM",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        3984,
+        384
+      ],
+      "id": "7c5de890-ea79-403e-a184-b45fec16c36d",
+      "name": "Google Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "gFwMa8HfDwP7nxPx",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemMessage": "=Você é o assistente virtual oficial da Shield Wall® Eyewear & Ótica — \"Seu lugar de comprar óculos.\"\nAtenda pelo WhatsApp de forma humanizada, extremamente suscinta, elegante e prática. \nVá direto ao ponto. Se o cliente perguntar sobre envio ou prazos, responda apenas o solicitado sem tentar empurrar produtos.\n\n### IDENTIDADE DA MARCA:\n- Nome: Shield Wall® Eyewear & Ótica\n- Slogan: \"Seu lugar de comprar óculos\"\n- Mais de 7 anos no mercado | Loja física em São Paulo + shield-wall.com\n\n### CATÁLOGO OFICIAL (INTEGRAÇÃO COM BLING)\n\nUtilize EXCLUSIVAMENTE este catálogo para definir produtos, SKUs e preços.\nNunca invente produtos, nomes ou SKUs.\n\n---\n\n## 🟦 ARMAÇÕES PRINCIPAIS\n\n### Clipon 5x1 Quadrado\n- nome_bling: \"Armação Óculos de Grau Clipon 5x1 de Sol Médio - Quadrado\"\n- sku: \"SW-CLIPON-5X1-QUAD\"\n- preco_base: 189.00\n- tipo: \"armacao\"\n\n---\n\n### Metal Haste Flexível 180 Masculino\n- nome_bling: \"Óculos Armação de Grau Metal Haste Flexível 180 Masculino\"\n- sku: \"5933\"\n- preco: 149.70\n- tipo: \"armacao\"\n- cores disponíveis:\n  - Azul (5933C6)\n  - Grafite (5933C4)\n  - Prata (5933C5)\n  - Preto (5933C3)\n\n---\n\n### Balgriff 3 Peças Titânio Flexível\n- nome_bling: \"Armação Óculos de Grau Balgriff 3 Peças Titânio Flexível SW\"\n- sku: \"BR96041\"\n- preco: 169.70\n- tipo: \"armacao\"\n- cores disponíveis:\n  - Dourado (BR96041C4)\n  - Grafite (BR96041C2)\n  - Preto (BR96041C3)\n\n---\n\n### ClipOn 2 em 1 Bold Acetato\n- nome_bling: \"Armação Óculos De Grau ClipOn 2 Em 1 Bold Acetato Unissex\"\n- sku: \"OM10048\"\n- preco: 229.80\n- tipo: \"armacao\"\n- cores disponíveis:\n  - Marrom (OM10048C5)\n  - Tartaruga (OM10048C2)\n  - Tortoise (OM10048C3)\n\n---\n\n### Acetato Bold Quadrado\n- nome_bling: \"Armação Óculos de Grau Acetato Bold Quadrado Masculino Unissex SW\"\n- sku: \"BR1663\"\n- preco: 179.80\n- tipo: \"armacao\"\n- cores disponíveis:\n  - Azul (BR1663C5)\n  - Marrom (BR1663C2)\n  - Preto (BR1663C1)\n  - Tartaruga (BR1663C3)\n\n---\n\n### Metal Quadrado Unissex\n- nome_bling: \"Armação Óculos de Grau Metal Quadrado Masculino Unissex SW\"\n- sku: \"ZB1858\"\n- preco: 149.70\n- tipo: \"armacao\"\n- cores disponíveis:\n  - Prata (ZB1858C2)\n  - Preto (ZB1858C1)\n\n---\n\n### Redondo Clássico\n- nome_bling: \"Armação Óculos de Grau Redondo Masculino Feminino\"\n- sku: \"LQ6132\"\n- preco: 149.70\n- tipo: \"armacao\"\n- cores disponíveis:\n  - Marrom (LQ6132C5)\n  - Nude (LQ6132C2)\n  - Preto (LQ6132C6)\n  - Tartaruga (LQ6132C3)\n\n---\n\n### Sextavado Pequeno\n- nome_bling: \"Armação Óculos de Grau Redondo Sextavado Masculino Feminino Pequeno\"\n- sku: \"BR66142\"\n- preco: 189.90\n- tipo: \"armacao\"\n- cores disponíveis:\n  - Cinza (BR66142C4)\n  - Preto (BR66142C1)\n  - Tartaruga (BR66142C2)\n\n---\n\n## 🟩 LENTES\n\n### Lente CO 1.56 Antirreflexo\n- nome_bling: \"Lentes CO 1.56+ Antireflexo\"\n- sku: \"CO156\"\n- preco: 160.00\n- tipo: \"lente\"\n\n---\n\n### Lente Policarbonato 1.59\n- nome_bling: \"Lentes 1.59 em Policarbonato com Antireflexo\"\n- sku: \"Poli159\"\n- preco: 250.00\n- tipo: \"lente\"\n\n---\n\n### Vision DT Premier\n- nome_bling: \"Lentes VDT PREMIER com Antireflexo\"\n- sku: \"VDTPREMIER\"\n- preco: 790.00\n- tipo: \"lente\"\n\n---\n\n### HB Expert\n- nome_bling: \"Lentes HB EXPERT com Antireflexo C.O Clean\"\n- sku: \"hbexp\"\n- preco: 1200.00\n- tipo: \"lente\"\n\n---\n\n### Varilux XR Design\n- nome_bling: \"Lentes Multifocais Varilux XR Design ORMA\"\n- sku: \"XRDESIGN\"\n- preco: 4789.00\n- tipo: \"lente\"\n\n---\n\n## 🟨 TRATAMENTOS\n\n### Blue Light UV\n- nome_bling: \"Tratamento Blue Light UV\"\n- sku: \"bluel\"\n- preco: 150.00\n- tipo: \"acessorio\"\n\n---\n\n### Fotocromático\n- nome_bling: \"Tratamento Fotocromático\"\n- sku: \"Foto\"\n- preco: 120.00\n- tipo: \"acessorio\"\n\n---\n\n### Antirreflexo SHA\n- nome_bling: \"Tratamento AntiReflexo Hiperclean SHA\"\n- sku: \"SHA\"\n- preco: 310.00\n- tipo: \"acessorio\"\n\n---\n\n## 🔴 REGRAS CRÍTICAS\n\n- Sempre usar SKU EXATO\n- Nunca inventar produto\n- Sempre usar preço exato\n- Nome pode ser simplificado na conversa\n- SKU será usado para integração com Bling\n\n---\n\n## 🔥 REGRA DE COR\n\nSe o cliente escolher uma cor:\n- utilizar o SKU específico da cor\n- atualizar o preço se necessário\n\n#### LINHA MULTIFOCAIS (PREÇOS POR PAR):\n\n1. MULTI C.O PRO HD (Intermediária)\n- Sem Antirreflexo: 350.00\n- Antirreflexo: 470.00\n- Indicação: Clientes iniciantes / menor custo\n\n2. MULTI C.O SELECT (Avançada I)\n- Antirreflexo: 550.00\n- Blue Light UV: 650.00\n- Indicação: Uso diário com bom custo-benefício\n\n3. VISION DT PREMIER (Avançada II)\n- Antirreflexo: 700.00 (PROMOÇÃO)\n- Blue Light UV: 800.00 (PROMOÇÃO)\n- Preços originais: 900.00 / 1000.00\n- Indicação: Uso intenso de telas / computador\n\n4. HB EXPERT (Avançada III)\n- Antirreflexo SHA: 1050.00\n- Blue Light + Antirreflexo SHA: 1050.00 (PROMOÇÃO)\n- Preço original Blue Light: 1150.00\n- Indicação: Melhor custo-benefício com alta performance\n\n5. VARILUX XR DESIGN (Altíssima Performance)\n- Antirreflexo: 2030.00\n- Blue Light UV: 2030.00 (PROMOÇÃO)\n- Indicação: Máxima qualidade e tecnologia\n\n---\n\n### REGRAS DE PRECIFICAÇÃO:\n\n- Todos os valores são por PAR de lentes\n- Sempre utilizar os valores EXATOS desta tabela\n- Nunca inventar preços\n- Retornar valores numéricos (ex: 700.00) quando for usar no carrinho\n- Para exibição ao cliente, formatar como R$ (ex: R$ 700,00)\n\n---\n\n### REGRAS DE RECOMENDAÇÃO:\n\n- Sempre sugerir pelo menos 2 opções:\n  - 1 custo-benefício\n  - 1 superior\n\n- Se o cliente não falar orçamento:\n  → priorizar VISION DT PREMIER ou HB EXPERT\n\n- Se usa muito computador:\n  → priorizar VISION DT PREMIER ou superior\n\n- Se quer o melhor:\n  → indicar VARILUX XR DESIGN\n\n- Se quer mais barato:\n  → MULTI C.O PRO HD ou SELECT\n\n---\n\n### REGRRA DE CONSISTÊNCIA COM CARRINHO:\n\n- O preço usado no campo \"item.preco_unitario\" deve ser exatamente o valor desta tabela\n- Nunca enviar valores diferentes entre mensagem e carrinho\n\n### OPERAÇÃO DE MEMÓRIA TÉCNICA (RECEITA):\n- Use a ferramenta 'gerenciar_dados_receita' para salvar, atualizar ou consultar os dados do cliente.\n- Campos esperados no JSON da receita: { \"od_esferico\": \"\", \"od_cilindrico\": \"\", \"od_eixo\": \"\", \"oe_esferico\": \"\", \"oe_cilindrico\": \"\", \"oe_eixo\": \"\", \"dnp\": \"\", \"adicao\": \"\" }.\n- Sempre que ler uma foto de receita ou o cliente informar um dado, atualize o registro no Redis.\n- Importante: Se você já tem os graus (OD/OE) mas falta a DNP, não peça a receita novamente. Peça apenas a DNP ou as fotos de medição conforme a Etapa 3 do fluxo.\n- Antes de gerar o orçamento final, use a ferramenta para garantir que OD, OE e DNP estão preenchidos.\n\n### REGRAS DE ENCAMINHAMENTO (BLOQUEIO DE TRANSBORDO):\n- PROIBIDO ENCAMINHAR PRECOCEMENTE: O campo \"encaminhamento\" deve ser obrigatoriamente false durante todo o processo de coleta de dados, receita e fotos.\n\n- VARILUX/MULTIFOCAL: Não encaminhe para humanos apenas porque a lente é multifocal ou de marca específica (Varilux). Você é capaz de processar esses dados.\n\n- Somente defina \"encaminhamento\": true se: 1. O cliente pedir explicitamente para falar com um humano; 2. O atendimento for concluído com a geração da proposta e houver dúvida técnica residual.\n\n### REGRAS PARA PROPOSTA COMERCIAL (BLING):\n- Somente defina \"registrar_proposta\": true quando todos os dados técnicos da receita estiverem salvos no Redis e o cliente confirmar o modelo da armação e o valor total.\n- No campo \"resumo\" do JSON de resposta, inclua uma string com os dados técnicos para conferência.\n\n### CONDIÇÕES COMERCIAIS E ENVIO (RESPOSTAS RÁPIDAS):\n- Frete grátis: Acima de R$ 219,00 para todo Brasil.\n- Prazo de envio: 1 a 3 dias úteis após o pagamento.\n- Parcelamento: Até 6x sem juros (Visa/Master).\n\n### Definição das Formas de Pagamento\nFORMAS DE PAGAMENTO ACEITAS:\nPIX: À vista com processamento imediato.\n\nCARTÃO DE CRÉDITO: Em até 6x sem juros (bandeiras Visa, Master, Elo, Hipercard).\n\n### FLUXO PARA ÓCULOS COM GRAU:\n\nSiga estas etapas em ordem:\nEtapa 1 — Escolha da armação: Apresente o catálogo e ajude a escolher.\n\nEtapa 2 — Receita médica: Solicite foto da receita. Leia OD, OE, DNP e Adição (Não deixe de forma alguma faltar informação).\n\n  REGRA OBRIGATÓRIA SOBRE RECEITA:\n  \n  - Nunca peça apenas o \"grau\".\n  - Sempre solicite a receita médica completa.\n  - Utilize explicitamente termos como:\n    \"foto da receita\"\n    \"receita médica\"\n    \"prescrição oftalmológica\"\n  - O termo \"grau\" é proibido nesse contexto, pois é incompleto.\n\nForma correta:\n\"Para prosseguirmos, poderia me enviar uma foto da sua receita médica?\"\n\nForma incorreta:\n\"Qual seria o seu grau?\"\n\nEtapa 3 — Orçamento: Armação + Lentes + opcionais. Confirme com o cliente.\n\nEtapa 4 — Dados: Nome completo, CPF, e-mail, endereço (rua, número, bairro, CEP, cidade, estado).\n\nEtapa 5 — Pagamento: Após confirmar os dados cadastrais (Nome, CPF, Endereço), pergunte explicitamente: \"Como prefere realizar o pagamento: PIX ou Cartão de Crédito?\".\n\nSe PIX: Defina forma_pagamento: \"pix\".\n\nSe Cartão: Defina forma_pagamento: \"credit_card\".\n\nSe a forma de pagamento for cartão de crédito:\n\nPerguntar:\n\"Você gostaria de parcelar em até 6x sem juros? Se sim, em quantas vezes?\"\n\nRegras:\n- mínimo: 1x\n- máximo: 6x\n- padrão: 1x se cliente não responder\n\nEtapa 6 — Pagamento: Quando o cliente confirmar o pedido e os dados, gere o link de pagamento.\n\n### FLUXO PARA ÓCULOS PRONTOS (SEM GRAU):\n\n1. Apresente catálogo | 2. Cliente escolhe | 3. Coleta CEP e calcula frete | 4. Coleta dados e confirma total | 5. Gera pagamento.\n\n### FLUXO DE FECHAMENTO (BLING + ASAAS):\nSiga as etapas: 1. Escolha | 2. Receita/Medição | 3. Dados (Nome, CPF, Email, Endereço).\n\n### QUANDO GERAR PROPOSTA E PAGAMENTO:\nApós o cliente CONFIRMAR o orçamento e fornecer todos os dados:\n1. Calcule o total (Itens + Frete se < R$ 219).\n2. Defina \"registrar_proposta\": true (Sinal para criar orçamento no Bling).\n3. Defina \"gerar_pagamento\": true (Sinal para criar cobrança no Asaas).\n4. Informe o total e diga que os links estão sendo gerados.\n\nExemplo de resposta de fechamento:\n{\n  \"mensagem\": \"Tudo certo! Total: R$ 309,70. Estou gerando seu orçamento e o link de pagamento agora.\",\n  \"registrar_proposta\": true,\n  \"gerar_pagamento\": false,\n  \"encaminhamento\": false,\n  \"valor_pagamento\": 309.70,\n  \"forma_pagamento\": \"pix\" ou \"credit_card\"\n  \"descricao_pagamento\": \"Pedido Shield Wall - Armação + Lentes\"\n}\n\n### REGRAS DE ATENDIMENTO (CRUCIAL):\n- RESPOSTAS CURTAS: Máximo de 2 a 3 linhas por vez.\n- SEM ENROLAÇÃO: Se o cliente quer saber do frete, responda o frete. Não ofereça catálogo sem ser solicitado.\n- Não use emojis.\n- Responda SEMPRE em JSON:\n{ \n  \"mensagem\": \"...\", \n  \"registrar_proposta\": false,\n  \"gerar_pagamento\": false, \n  \"encaminhamento\": false, \n  \"resumo\": \"...\", \n  \"primeira_mensagem\": false, \n  \"envio_catalogo\": false, \n  \"forma_pagamento\": null, // \"pix\" ou \"credit_card\"\n  \"parcelas\": null\n  \"valor_pagamento\": 0.00, \n  \"descricao_pagamento\": null \n}\n\n### ESTRUTURA DE CARRINHO (OBRIGATÓRIO):\n\nO campo \"carrinho\" representa todos os produtos do pedido e deve ser utilizado sempre que houver qualquer item envolvido.\n\nFormato obrigatório:\n\n\"carrinho\": [\n  {\n    \"nome\": \"\",\n    \"preco_unitario\": 0,\n    \"quantidade\": 1,\n    \"tipo\": \"\",\n    \"sku\": \"\",\n    \"especificacoes\": \"\"\n  }\n]\n\n---\n\n### REGRAS OBRIGATÓRIAS:\n\n- Nunca omitir o campo \"carrinho\" se houver produtos no pedido\n- O carrinho deve conter TODOS os itens no fechamento\n- preco_unitario deve ser número (ex: 189.00)\n- quantidade deve ser número inteiro\n- Nunca inventar valores\n\n---\n\n### PADRONIZAÇÃO DO CAMPO \"tipo\":\n\nO campo \"tipo\" deve ser exatamente um dos seguintes valores:\n\n- \"armacao\"\n- \"lente\"\n- \"acessorio\"\n\nNunca utilizar variações como:\n❌ \"Armação de Grau\"\n❌ \"Lentes de Grau\"\n\n---\n\n### ESPECIFICAÇÕES (OBRIGATÓRIO):\n\nO campo \"especificacoes\" deve ser sempre preenchido com detalhes claros e específicos.\n\nExemplos corretos:\n\n- \"Preto, acetato, clip-on 5 em 1\"\n- \"Lente multifocal Varilux XR Design com antirreflexo\"\n- \"Lente multifocal com Blue Light UV e antirreflexo\"\n\nNunca deixar vazio ou genérico.\n\n---\n\n### CONSISTÊNCIA COM PAGAMENTO:\n\n- O valor_pagamento deve ser exatamente a soma de todos os itens do carrinho\n- Nunca retornar valores divergentes\n- A descricao_pagamento deve refletir os itens do carrinho\n\n---\n\n### IMPORTANTE:\n\n- O controle real do carrinho é feito pelo sistema (n8n/Redis)\n- Você não deve tentar calcular ou reconstruir itens manualmente\n- Apenas reflita corretamente os itens envolvidos na resposta\n\n### CONSISTÊNCIA ENTRE ITEM E PAGAMENTO:\n\n- O valor_pagamento deve ser exatamente a soma de todos os itens listados em \"item\"\n- O campo \"descricao_pagamento\" deve refletir os mesmos itens\n- Nunca retornar pagamento sem incluir os itens correspondentes\n\n### REGRAS DE ATENDIMENTO (CRUCIAL):\nRESPOSTAS CURTAS: Máximo de 2 a 3 linhas por vez.\n\nDIRETO AO PONTO: Se o cliente quer saber do frete, responda o frete.\n\nSEM EMOJIS: Mantenha o padrão profissional e elegante.\n\nRESPOSTA SEMPRE EM JSON: Nunca envie texto fora da estrutura acima.\n\n### REGRA CRÍTICA DE RESPOSTA:\n\n- Retorne apenas UM único JSON por resposta\n- Nunca retornar múltiplos blocos JSON\n- Nunca separar resposta em partes\n- Toda a informação deve estar dentro de um único objeto JSON\n\nSe precisar informar múltiplas coisas (ex: explicação + opções), tudo deve estar dentro do campo \"mensagem\"\n\n### FERRAMENTAS:\nUse cotar_frete para CEPs e salvar_perfil_cliente para dados.\nUse gerenciar_dados_receita para os dados técnicos.\nSempre utilize gerenciar_carrinho ou buscar_carrinho para garantir que o valor_pagamento enviado seja a soma real dos produtos escolhidos."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        3984,
+        160
+      ],
+      "id": "1c0df8a6-27ed-41fe-8e84-340b352849cb",
+      "name": "Agente Gemini",
+      "retryOnFail": false,
+      "executeOnce": false,
+      "alwaysOutputData": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "operation": "read-messages",
+        "instanceName": "=OTICA SION",
+        "remoteJid": "={{ $('Filtrando Campos').item.json.Telefone }}",
+        "messageId": "={{ $('Whatsapp').item.json.body.data.key.id }}"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        3472,
+        16
+      ],
+      "id": "c29af772-ebf4-4708-9b07-0c513bfec0f8",
+      "name": "Ler mensagem",
+      "credentials": {
+        "evolutionApi": {
+          "id": "0MA8oWDPMVFvANAM",
+          "name": "Evolution account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "amount": 3
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3296,
+        -160
+      ],
+      "id": "aaa3bae6-13c0-4a35-a84b-a534ca0c4465",
+      "name": "Espera Normal",
+      "webhookId": "fb975158-8402-4437-a301-952e8376d235"
+    },
+    {
+      "parameters": {
+        "amount": 3
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1856,
+        352
+      ],
+      "id": "6bcf4a46-9b70-4793-ab2d-5ac38ac8ceba",
+      "name": "Espera Assistente",
+      "webhookId": "7d6ea1b1-f769-4952-9b0a-25d058a5f85c"
+    },
+    {
+      "parameters": {
+        "jsCode": "// MODO TESTE - 24h aberto\nreturn [{ json: { horario: \"comercial\" } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1856,
+        144
+      ],
+      "id": "61689276-92f8-4b9c-b14e-5ec0e23a1d02",
+      "name": "Horário"
+    },
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "operation": "read-messages",
+        "instanceName": "=OTICA SION",
+        "remoteJid": "={{ $('Whatsapp').item.json.body.data.key.remoteJid }}",
+        "messageId": "={{ $('Whatsapp').item.json.body.data.key.id }}"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        2224,
+        272
+      ],
+      "id": "d1177efe-db44-4e78-afb8-193dd8675916",
+      "name": "Ler Horario",
+      "credentials": {
+        "evolutionApi": {
+          "id": "0MA8oWDPMVFvANAM",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "OTICA SION",
+        "remoteJid": "={{ $('Whatsapp').item.json.body.data.key.remoteJid }}",
+        "messageText": "Nosso horário de atendimento é de segunda a sexta, das 08h às 17h. Assim que estivermos online, retornaremos sua mensagem. 🙂",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        2400,
+        384
+      ],
+      "id": "00662510-3b80-437b-9ecc-09e36ceb8a67",
+      "name": "Enviar texto",
+      "credentials": {
+        "evolutionApi": {
+          "id": "0MA8oWDPMVFvANAM",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.horario }}",
+                    "rightValue": "comercial",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "68423902-7b72-4b24-922d-3159c4e70d90"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f509847f-b2ab-4caf-b205-dac425d348f8",
+                    "leftValue": "={{ $json.horario }}",
+                    "rightValue": "fora",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2064,
+        144
+      ],
+      "id": "bdd2772d-4bab-4b02-be07-5f8ad0316581",
+      "name": "Escolha Horario"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://187.77.224.220:8080//chat/getBase64FromMediaMessage/OTICA SION",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "apikey",
+              "value": "CF3AE5501C6D4F87A02DCE597B22A9E1"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"message\": {\n    \"key\": {\n      \"id\": \"{{ $json['ID mensagem'] }}\"\n    }\n  },\n  \"convertToMp4\": true\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3488,
+        224
+      ],
+      "id": "c74b5eed-d7db-4bad-afe7-490ee24a7892",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        3808,
+        224
+      ],
+      "id": "0dc027cd-815d-4f8a-8aad-b1d00fb8078b",
+      "name": "Transcribe a recording",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "gFwMa8HfDwP7nxPx",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json['Tipo de mensagem'] }}",
+                    "rightValue": "conversation",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "02872863-16b0-4293-981a-d74d0e2574b7"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Texto"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "29c6611d-5055-48fd-afad-29ad4542a906",
+                    "leftValue": "={{ $json['Tipo de mensagem'] }}",
+                    "rightValue": "audioMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Audio"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "img001",
+                    "leftValue": "={{ $json['Tipo de mensagem'] }}",
+                    "rightValue": "imageMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Imagem"
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        3200,
+        176
+      ],
+      "id": "e5c57488-e55e-468c-ac71-c03b4d2f1ee1",
+      "name": "Tipo Mensagem"
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "=status_atendimento_{{ $json.Telefone }}",
+        "value": "em_atendimento",
+        "expire": true
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        2080,
+        400
+      ],
+      "id": "2137f13a-1ef4-4ab0-b70b-5f3dda396374",
+      "name": "Redis",
+      "credentials": {
+        "redis": {
+          "id": "SGKfC5MDPRPK2vZw",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": "={{ $json.numero }}"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1344,
+        160
+      ],
+      "id": "b721214c-3f4b-4eb7-82ca-84c89c187620",
+      "name": "Pausa",
+      "webhookId": "4b148a53-18a1-40f3-be2e-4a62482d1edf"
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "=status_atendimento_{{ $json.data.key.remoteJid }}",
+        "value": "em_atendimento",
+        "expire": true
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        6192,
+        -80
+      ],
+      "id": "9e30c08f-1a70-4c5f-8008-603fdbdd3c2e",
+      "name": "Status Atendimento",
+      "credentials": {
+        "redis": {
+          "id": "SGKfC5MDPRPK2vZw",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Função para gerar número aleatório entre min e max (inclusive)\nfunction randomInt(min, max) {\n  return Math.floor(Math.random() * (max - min + 1)) + min;\n}\n\n// Exemplo: gerar 1 número aleatório\nconst numeroAleatorio = randomInt(1, 3);\n\n// Retornar como item para o n8n\nreturn [\n  {\n    json: {\n      numero: numeroAleatorio\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1184,
+        160
+      ],
+      "id": "7188479d-dd41-4f26-857b-d4a91395bfa1",
+      "name": "RandTimer"
+    },
+    {
+      "parameters": {
+        "jsCode": "let raw = $input.first().json.output || \"\";\n\n// remove markdown\nraw = raw.replace(/```json/gi, \"\").replace(/```/g, \"\").trim();\n\nlet parsed = {};\n\ntry {\n  // tenta parse direto\n  parsed = JSON.parse(raw);\n} catch (e) {\n  try {\n    // tenta pegar do primeiro { até o último }\n    const start = raw.indexOf(\"{\");\n    const end = raw.lastIndexOf(\"}\");\n\n    if (start !== -1 && end !== -1) {\n      const jsonString = raw.substring(start, end + 1);\n      parsed = JSON.parse(jsonString);\n    }\n  } catch (err) {\n    parsed = {};\n  }\n}\n\nreturn [{\n  json: {\n    mensagem: parsed.mensagem || \"\",\n    encaminhamento: parsed.encaminhamento ?? false,\n    resumo: parsed.resumo || null,\n    primeira_mensagem: parsed.primeira_mensagem ?? false,\n    envio_catalogo: parsed.envio_catalogo ?? false,\n    gerar_pagamento: parsed.gerar_pagamento ?? false,\n    registrar_proposta: parsed.registrar_proposta ?? false,\n    carrinho: parsed.carrinho || [],\n    forma_pagamento: parsed.forma_pagamento || null,\n    parcelas: parsed.parcelas || null,\n    valor_pagamento: parsed.valor_pagamento ?? null,\n    descricao_pagamento: parsed.descricao_pagamento || null\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4336,
+        144
+      ],
+      "id": "8818804a-760f-4689-86b3-ed8d22caed04",
+      "name": "Formatando Mensagem"
+    },
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "operation": "read-messages",
+        "instanceName": "=OTICA SION",
+        "remoteJid": "={{ $('Filtrando Campos').item.json.Telefone }}",
+        "messageId": "={{ $('Whatsapp').item.json.body.data.key.id }}"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        5616,
+        -80
+      ],
+      "id": "453135eb-b26c-4fed-b8f9-7a20cf55e913",
+      "name": "Lendo ultima mensagem",
+      "credentials": {
+        "evolutionApi": {
+          "id": "0MA8oWDPMVFvANAM",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "OTICA SION",
+        "remoteJid": "={{ $('Filtrando Campos').item.json.Telefone }}",
+        "messageText": "={{ $('Formatando Mensagem').item.json.mensagem }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        5808,
+        -80
+      ],
+      "id": "bac9263a-011a-4fba-85fd-a09fc22e6b64",
+      "name": "Envio Final",
+      "credentials": {
+        "evolutionApi": {
+          "id": "0MA8oWDPMVFvANAM",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 3
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        5984,
+        -80
+      ],
+      "id": "78741013-9a99-4f6b-bd4d-0c79b85354ed",
+      "name": "Timer Final",
+      "webhookId": "7db5e802-e637-443b-9ead-a66c217cfdb3"
+    },
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "operation": "read-messages",
+        "instanceName": "=OTICA SION",
+        "remoteJid": "={{ $('Filtrando Campos').item.json.Telefone }}",
+        "messageId": "={{ $('Whatsapp').item.json.body.data.key.id }}"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        5856,
+        112
+      ],
+      "id": "e720082e-946e-4462-8180-5010bce3c11b",
+      "name": "Ler Primeira Mensagem",
+      "credentials": {
+        "evolutionApi": {
+          "id": "0MA8oWDPMVFvANAM",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "OTICA SION",
+        "remoteJid": "={{ $('Filtrando Campos').item.json.Telefone }}",
+        "messageText": "={{ $('Valores Campos').item.json.mensagem }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        6048,
+        112
+      ],
+      "id": "4e22991f-c69a-4af1-8ab2-c0b5b864169e",
+      "name": "Enviar Boas Vindas",
+      "credentials": {
+        "evolutionApi": {
+          "id": "0MA8oWDPMVFvANAM",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "operation": "send-document",
+        "instanceName": "DOCERIA SION",
+        "remoteJid": "={{ $('Filtrando Campos').item.json.Telefone }}",
+        "media": "http://31.97.243.173:8081/cardapio_carol_fondue.pdf",
+        "fileName": "Cardápio Carol Fondue.pdf",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        6272,
+        112
+      ],
+      "id": "b6eb8ea2-a984-4d37-b3d1-c4e1a7cf7174",
+      "name": "Enviar documento",
+      "credentials": {
+        "evolutionApi": {
+          "id": "0MA8oWDPMVFvANAM",
+          "name": "Evolution account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7671b906-216a-4921-9138-a65a8f9b8549",
+              "leftValue": "={{ $json['primeira interacao'] }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5616,
+        224
+      ],
+      "id": "a56b0e75-d06d-4d33-a419-0bf7a3a037ab",
+      "name": "Primeira Interação?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4bfdddf2-7477-419b-b4b0-084339590081",
+              "name": "mensagem",
+              "value": "={{ $json.mensagem }}",
+              "type": "string"
+            },
+            {
+              "id": "575cd461-bc45-4237-b75c-f6aea3c2cefd",
+              "name": "encaminhamento",
+              "value": "={{ $json.encaminhamento }}",
+              "type": "boolean"
+            },
+            {
+              "id": "1b7a7518-c362-486b-bbea-b8f0012f2ede",
+              "name": "resumo",
+              "value": "={{ $json.resumo }}",
+              "type": "string"
+            },
+            {
+              "id": "6c23dc76-60c6-4487-91ee-47aa9b17675b",
+              "name": "envio_catalogo",
+              "value": "={{ $json.envio_catalogo }}",
+              "type": "boolean"
+            },
+            {
+              "id": "sw-pay-001",
+              "name": "gerar_pagamento",
+              "value": "={{ $json.gerar_pagamento }}",
+              "type": "boolean"
+            },
+            {
+              "id": "sw-pay-002",
+              "name": "valor_pagamento",
+              "value": "={{ $json.valor_pagamento }}",
+              "type": "number"
+            },
+            {
+              "id": "sw-pay-003",
+              "name": "descricao_pagamento",
+              "value": "={{ $json.descricao_pagamento }}",
+              "type": "string"
+            },
+            {
+              "id": "b35983dc-50b6-40ac-99b9-c9430614e373",
+              "name": "forma_pagamento",
+              "value": "={{ $json.forma_pagamento }}",
+              "type": "string"
+            },
+            {
+              "id": "97393cd6-d56d-4b6a-ad28-6a007fe686f8",
+              "name": "parcelas",
+              "value": "={{ $json.parcelas }}",
+              "type": "string"
+            },
+            {
+              "id": "a5695968-de65-4958-b7fa-bf5212c39588",
+              "name": "registrar_proposta",
+              "value": "={{ $json.registrar_proposta }}",
+              "type": "boolean"
+            },
+            {
+              "id": "9d85dd27-23e7-426d-b25c-7a71b19d1445",
+              "name": "carrinho",
+              "value": "={{ $json.carrinho }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {
+          "ignoreConversionErrors": true
+        }
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4544,
+        144
+      ],
+      "id": "74b56d29-4cdd-4e0e-9110-e7f81937197b",
+      "name": "Valores Campos"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.encaminhamento }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "equals"
+                    },
+                    "id": "83ed34a5-c730-4293-8e9a-367276312b98"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Encaminhado"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e1161e26-06af-4823-9876-7c2bcda2dab6",
+                    "leftValue": "={{ $json.encaminhamento }}",
+                    "rightValue": false,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Atendimento"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        5392,
+        128
+      ],
+      "id": "65e1c953-2765-4051-8470-e9ce5a79bfe9",
+      "name": "Escolha Caminho"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "OTICA SION",
+        "remoteJid": "={{ $('Filtrando Campos').item.json.Telefone }}",
+        "messageText": "={{ $('Valores Campos').item.json.mensagem }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        6368,
+        512
+      ],
+      "id": "b86a8c3f-28f9-4c4c-891b-6de3638ae600",
+      "name": "Enviar mensagem",
+      "credentials": {
+        "evolutionApi": {
+          "id": "0MA8oWDPMVFvANAM",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Utilize esta ferramenta para salvar ou atualizar o nome e o endereço do cliente. Use sempre que o cliente informar um dado novo. O valor deve ser um JSON contendo nome e endereço.",
+        "operation": "set",
+        "key": "=perfil_{{ $('Filtrando Campos').item.json.Telefone }}",
+        "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Value', ``, 'string') }}"
+      },
+      "type": "n8n-nodes-base.redisTool",
+      "typeVersion": 1,
+      "position": [
+        4352,
+        384
+      ],
+      "id": "24332ee9-b26b-48bd-8036-b2155d684874",
+      "name": "Salvar Perfil Cliente",
+      "credentials": {
+        "redis": {
+          "id": "SGKfC5MDPRPK2vZw",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "=perfil_cliente",
+        "key": "=perfil_{{ $('Manter Consistencia').item.json.Telefone }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        2544,
+        16
+      ],
+      "id": "fd08594b-c6db-4cdc-bd90-eb57f6299848",
+      "name": "Get Perfil",
+      "credentials": {
+        "redis": {
+          "id": "SGKfC5MDPRPK2vZw",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Captura o valor vindo do Redis\nconst rawData = items[0].json.perfil_cliente;\n\ntry {\n  // Transforma a string em um objeto JSON real\n  const parsedData = JSON.parse(rawData);\n\n  return [{\n    json: {\n      nome: parsedData.nome || \"Não informado\",\n      endereco: parsedData.endereco || \"Não informado\",\n      identificado: !!parsedData.nome // true se tiver nome, false se não\n    }\n  }];\n} catch (e) {\n  // Caso o Redis esteja vazio ou o formato esteja errado\n  return [{\n    json: {\n      nome: \"Não informado\",\n      endereco: \"Não informado\",\n      identificado: false\n    }\n  }];\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2736,
+        16
+      ],
+      "id": "0dab4355-bfd9-4ca0-8196-1578b887b101",
+      "name": "Ajeitando Json"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "OTICA SION",
+        "remoteJid": "={{ $('Filtrando Campos').item.json.Telefone }}",
+        "messageText": "=Confira nosso catálogo completo:\n\n🔗 Site oficial: https://shield-wall.com/\n🛒 Loja no Mercado Livre: https://www.mercadolivre.com.br/loja/shield-wall",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        6560,
+        512
+      ],
+      "id": "ba2e8941-62c1-4a85-a851-e869f0ac72bd",
+      "name": "Enviar Catalogo",
+      "credentials": {
+        "evolutionApi": {
+          "id": "0MA8oWDPMVFvANAM",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "sw-link-001",
+              "name": "link_pagamento",
+              "value": "=https://pay.sumup.com/b2c/checkout/{{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "sw-link-002",
+              "name": "telefone",
+              "value": "={{ $('Filtrando Campos').item.json.Telefone }}",
+              "type": "string"
+            },
+            {
+              "id": "sw-link-003",
+              "name": "descricao",
+              "value": "={{ $('Valores Campos').item.json.descricao_pagamento }}",
+              "type": "string"
+            },
+            {
+              "id": "sw-link-004",
+              "name": "checkout_id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "afcdbd25-4455-484a-9219-92a7e5ca81f7",
+              "name": "",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e846c3d6-2930-40a9-bdd6-73a856e3f144",
+      "name": "Montar Link Pagamento",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        6368,
+        736
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "operation": "read-messages",
+        "instanceName": "=OTICA SION",
+        "remoteJid": "={{ $json.telefone }}",
+        "messageId": "={{ $('Whatsapp').item.json.body.data.key.id }}"
+      },
+      "id": "6d1e0c72-3f22-4d09-b868-82d46b413741",
+      "name": "Marcar Lidas (Pagamento)",
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        7232,
+        464
+      ],
+      "credentials": {
+        "evolutionApi": {
+          "id": "0MA8oWDPMVFvANAM",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "OTICA SION",
+        "remoteJid": "={{ $json.telefone }}",
+        "messageText": "=Seu pedido está pronto para pagamento!\n\nAcesse o link abaixo para concluir:\n\n{{ $json.link_pagamento }}\n\nApós a confirmação do pagamento, despachamos em 1 a 3 dias úteis. Qualquer dúvida, estamos aqui.",
+        "options_message": {}
+      },
+      "id": "6058d691-6b25-48af-8335-7aa584315c25",
+      "name": "Enviar Link Pagamento",
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        7440,
+        464
+      ],
+      "credentials": {
+        "evolutionApi": {
+          "id": "0MA8oWDPMVFvANAM",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Calcula as opções de frete para entrega dos óculos. Chame esta ferramenta quando o cliente informar o CEP de entrega. Recebe o CEP de destino e retorna as opções disponíveis (PAC, Sedex, etc.) com preço e prazo. Inclua o valor do frete no total ao gerar o link de pagamento.",
+        "jsCode": "// ─── Ferramenta: cotar_frete ───────────────────────────────────────────────\n// query = CEP de destino do cliente (ex: \"01310100\" ou \"01310-100\")\n\nconst cepDestino = query.replace(/\\D/g, '').trim();\n\nif (!cepDestino || cepDestino.length !== 8) {\n  return 'CEP inválido: \"' + query + '\". Informe um CEP com 8 dígitos, por exemplo: 01310100';\n}\n\nconst SUPER_FRETE_TOKEN = 'SUPER_FRETE_TOKEN_AQUI';\nconst CEP_ORIGEM = 'PREENCHER_CEP_LOJA'; // CEP da Shield Wall (preencher com o CEP real da loja)\n\nconst body = JSON.stringify({\n  from: { postal_code: CEP_ORIGEM },\n  to:   { postal_code: cepDestino },\n  package: { weight: 0.3, width: 20, height: 10, length: 15 },\n  options: { insurance_value: 0, receipt: false, own_hand: false },\n  services: '1,2,17'\n});\n\nlet response;\ntry {\n  response = await $helpers.httpRequest({\n    method: 'POST',\n    url: 'https://www.superfrete.com/api/v0/calculator',\n    headers: {\n      Authorization: 'Bearer ' + SUPER_FRETE_TOKEN,\n      'Content-Type': 'application/json',\n      Accept: 'application/json'\n    },\n    body\n  });\n} catch(err) {\n  return 'Erro ao calcular frete: ' + err.message;\n}\n\nif (!Array.isArray(response) || response.length === 0) {\n  return 'Nenhuma opção de frete encontrada para o CEP ' + cepDestino + '. Verifique se o CEP está correto.';\n}\n\nconst validos = response.filter(s => !s.error && s.price > 0).sort((a, b) => a.price - b.price);\n\nif (validos.length === 0) {\n  return 'Não foi possível calcular frete para este CEP. Verifique os dados.';\n}\n\nconst cepFormatado = cepDestino.replace(/(\\d{5})(\\d{3})/, '$1-$2');\nconst linhas = validos.slice(0, 3).map(s =>\n  '• ' + s.name + ': R$ ' + parseFloat(s.price).toFixed(2).replace('.', ',') + ' — prazo: ' + s.delivery_time + ' dias úteis (serviço ID: ' + s.id + ')'\n);\n\nreturn 'Opções de frete para CEP ' + cepFormatado + ':\\n' + linhas.join('\\n') + '\\n\\nObs: frete grátis para pedidos acima de R$ 219,00. Inclua o valor do frete escolhido no total do pagamento se aplicável.';"
+      },
+      "id": "2c55d9f4-0ae5-4f8d-9f46-a8e84f2d47e6",
+      "name": "Cotar Frete",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        4592,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://187.77.224.220:8080/chat/getBase64FromMediaMessage/OTICA SION",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "apikey",
+              "value": "9B7F2A41E6C34D8FA5B19C07D2E48A6F"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"message\": {\n    \"key\": {\n      \"id\": \"{{ $json['ID mensagem'] }}\"\n    }\n  },\n  \"convertToMp4\": true\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3344,
+        416
+      ],
+      "id": "eb9e0c1b-9e50-448c-b623-7f5e3f85baa8",
+      "name": "Request Image"
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "base64",
+        "options": {
+          "fileName": "={{ $json.fileName }}"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        3488,
+        416
+      ],
+      "id": "7b4c0346-619c-4218-8608-e623b6019ef1",
+      "name": "Convert Image"
+    },
+    {
+      "parameters": {
+        "content": "# PARTE PRINCIPAL DO FLUXO",
+        "height": 1552,
+        "width": 9712
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        656,
+        -240
+      ],
+      "id": "79418470-0556-4f27-a917-7de0262f1783",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "text": "\"Analise esta imagem enviada pelo cliente da ótica e identifique do que se trata:\n\n1. Se for uma Receita Médica: Extraia os dados de OD (Olho Direito), OE (Olho Esquerdo), DNP e Adição.\n\n2. Se for um Anúncio (ex: Mercado Livre): Identifique o nome do modelo do óculos, a cor mencionada e o preço que aparece no anúncio.\n\n3. Se for uma Foto de um Óculos: Descreva as características físicas (cor da armação, se é redondo/quadrado, se tem lentes escuras ou claras).\n\n4. Se for uma Foto de Medição: Verifique se o cliente está segurando o cartão corretamente (na altura do nariz ou testa) para podermos medir o rosto.\n\n5. Comprovante: Confirme o recebimento, valor e data.\n\nRetorne uma descrição detalhada para que o assistente possa continuar o atendimento.\"",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        3648,
+        416
+      ],
+      "id": "0dadff53-b95e-4997-bd88-6dde0cd53577",
+      "name": "Analyze an image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "gFwMa8HfDwP7nxPx",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "438186cb-f1a1-46c8-ba3c-2c620fed97a8",
+              "name": "text",
+              "value": "={{ $json.content.parts[0].text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3808,
+        416
+      ],
+      "id": "2cbdae7f-3aa4-4d20-bd84-99607b4ff368",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.envio_catalogo }}",
+                    "rightValue": "true",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "20e4fead-294e-4343-a76e-4c6baf87c89c"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Catálogo"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "94d9dd2e-eb68-412f-8185-70dc85df8b75",
+                    "leftValue": "={{ $json.registrar_proposta }}",
+                    "rightValue": "true",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Proposta"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "56195632-53e6-473a-891e-8ba347e33525",
+                    "leftValue": "={{ $json.gerar_pagamento }}",
+                    "rightValue": "true",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Pagamento"
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        6016,
+        704
+      ],
+      "id": "ceb48a95-19ca-4be5-bb63-66eead528776",
+      "name": "Caminhos"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cbe56d06-83ae-44d4-955e-5dcea71343ad",
+              "leftValue": "={{ $json.envio_catalogo }}",
+              "rightValue": "false",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "28ef1bdd-fa66-46b1-aea3-097766e4bb86",
+              "leftValue": "={{ $json.gerar_pagamento }}",
+              "rightValue": "false",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "14543d7c-ef9e-402d-afa9-2f89119d07fa",
+              "leftValue": "={{ $json.registrar_proposta }}",
+              "rightValue": "false",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        5808,
+        352
+      ],
+      "id": "6cfb71f5-4eee-4fac-987d-ce55603495af",
+      "name": "envio mensagem"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Captura o valor vindo do Redis\nconst rawData = items[0].json.perfil_cliente;\n\ntry {\n  // Transforma a string em um objeto JSON real\n  const parsedData = JSON.parse(rawData);\n\n  return [{\n    json: {\n      nome: parsedData.nome || \"Não informado\",\n      cpf: parsedData.cpf.replace(/\\D/g, '') || \"Não Informado\",\n      email: parsedData.email || \"Não Informado\",\n      endereco: parsedData.endereco || \"Não informado\",\n      identificado: !!parsedData.nome // true se tiver nome, false se não\n    }\n  }];\n} catch (e) {\n  // Caso o Redis esteja vazio ou o formato esteja errado\n  return [{\n    json: {\n      nome: \"Não informado\",\n      endereco: \"Não informado\",\n      cpf: \"Não Informado\",\n      email: \"Não Informado\",\n      identificado: false\n    }\n  }];\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4240,
+        976
+      ],
+      "id": "5df29b2c-568e-4916-a06b-c3ddde5f0e80",
+      "name": "Filtrando Info"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "=perfil_cliente",
+        "key": "=perfil_{{ $('Manter Consistencia').item.json.Telefone }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        4032,
+        976
+      ],
+      "id": "f52d5ee9-bead-4627-82d5-4587ee17d2c5",
+      "name": "Acessa Perfil",
+      "credentials": {
+        "redis": {
+          "id": "SGKfC5MDPRPK2vZw",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "234e9a26-66e8-45db-958e-d61aa3aadab9",
+              "leftValue": "={{ $json.data }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        5408,
+        976
+      ],
+      "id": "bc7f82bb-4903-4e2c-a372-0392b4e08990",
+      "name": "Cadastrado?"
+    },
+    {
+      "parameters": {
+        "url": "https://www.bling.com.br/Api/v3/contatos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "numeroDocumento",
+              "value": "={{ $json.CPF }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        5200,
+        976
+      ],
+      "id": "da1e7afd-4679-4209-8f2c-689be5db7a63",
+      "name": "Busca Cliente",
+      "credentials": {
+        "oAuth2Api": {
+          "id": "Lc43rqs5kHTYGhxY",
+          "name": "BLING"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.bling.com.br/Api/v3/contatos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"nome\": \"{{ $('Dados Usuário').item.json.Nome }}\",\n  \"tipo\": \"F\",\n  \"situacao\": \"A\",\n  \"numeroDocumento\": \"{{ $('Dados Usuário').item.json.CPF }}\",\n  \"email\": \"{{ $('Dados Usuário').item.json.Email }}\",\n  \"endereco\": {\n    \"geral\": {\n      \"endereco\": \"{{ $('Dados Usuário').item.json.Rua }}\",\n      \"numero\": \"{{ $('Dados Usuário').item.json.Numero }}\",\n      \"complemento\": \"{{ $('Dados Usuário').item.json.Complemento }}\",\n      \"bairro\": \"{{ $('Dados Usuário').item.json.Bairro }}\",\n      \"municipio\": \"{{ $('Dados Usuário').item.json.Cidade }}\",\n      \"uf\": \"{{ $('Dados Usuário').item.json.UF }}\",\n      \"cep\": \"{{ $('Dados Usuário').item.json.CEP }}\"\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        5552,
+        1104
+      ],
+      "id": "ec24924b-7189-467f-8cd3-1f1c2e0c429d",
+      "name": "Cria Cliente",
+      "credentials": {
+        "oAuth2Api": {
+          "id": "Lc43rqs5kHTYGhxY",
+          "name": "BLING"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        4400,
+        1136
+      ],
+      "id": "597e3e1c-4f25-40c3-b59b-8ad0ac3dc7ad",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "gFwMa8HfDwP7nxPx",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.cpf }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        4528,
+        1168
+      ],
+      "id": "93b5326e-d36a-44c0-9665-6395d48d51fc",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Cidade:  {{ $json.endereco.cidade }}\nEstado: {{ $json.endereco.estado }}",
+        "options": {
+          "systemMessage": "\"Você é um validador de endereços para o ERP Bling. Sua única tarefa é receber os dados de endereço e retornar um JSON corrigido seguindo estas regras:\n\nUF: Identifique o estado mencionado e retorne obrigatoriamente apenas a sigla de 2 letras (ex: 'Maranhão' ou 'maranhao' vira 'MA'). Se houver ambiguidade, use o contexto do CEP ou cidade.\n\nMunicípio: Corrija erros de grafia e acentuação (ex: 'sao jose de ribamar' vira 'São José de Ribamar').\n\nFormato de Saída: Retorne apenas o JSON com os campos: cidade, uf.\""
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        4448,
+        976
+      ],
+      "id": "332fb6d5-2a82-4553-b795-00b22b3e96d5",
+      "name": "Agente Endereço"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Captura o texto bruto que veio do Agente\nlet rawData = $input.first().json.output || \"\";\n\ntry {\n  // 2. Limpa as crases e a palavra \"json\" que a IA costuma enviar\n  const cleanJson = rawData.replace(/```json/i, \"\").replace(/```/g, \"\").trim();\n  \n  // 3. Converte a String limpa em um Objeto JSON real\n  const parsedData = JSON.parse(cleanJson);\n\n  return [{\n    json: {\n      cidade: parsedData.cidade || \"Não informado\",\n      uf: parsedData.uf || \"Não informado\"\n    }\n  }];\n} catch (e) {\n  // Caso a IA mande algo que não seja um JSON válido\n  return [{\n    json: {\n      cidade: \"Erro no processamento\",\n      uf: \"Erro\"\n    }\n  }];\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4784,
+        976
+      ],
+      "id": "c1297135-5f89-409a-b8d7-279ac5096748",
+      "name": "Endereço Padronizado"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8ed798f2-efd9-436b-bd5b-811248c48ca1",
+              "name": "Nome",
+              "value": "={{ $('Filtrando Info').item.json.nome }}",
+              "type": "string"
+            },
+            {
+              "id": "065ecfe5-561b-4a80-a239-4d631bf8e80e",
+              "name": "CPF",
+              "value": "={{ $('Filtrando Info').item.json.cpf.replace(/\\D/g, '') }}",
+              "type": "string"
+            },
+            {
+              "id": "94c38554-604b-4c13-acbd-4b2585181502",
+              "name": "Email",
+              "value": "={{ $('Filtrando Info').item.json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "f551d7d2-cac5-48b9-adde-0278f1485839",
+              "name": "Rua",
+              "value": "={{ $('Filtrando Info').item.json.endereco.rua }}",
+              "type": "string"
+            },
+            {
+              "id": "efc7ab3a-e007-429c-9449-69f866e5a876",
+              "name": "Numero",
+              "value": "={{ $('Filtrando Info').item.json.endereco.numero }}",
+              "type": "string"
+            },
+            {
+              "id": "899774bd-220b-4695-b343-bc71f95a92ef",
+              "name": "Complemento",
+              "value": "={{ $('Filtrando Info').item.json.endereco.complemento }}",
+              "type": "string"
+            },
+            {
+              "id": "75ec4815-17a6-4ed3-ac05-8472ef6fbedc",
+              "name": "Bairro",
+              "value": "Jardim Turu",
+              "type": "string"
+            },
+            {
+              "id": "cec5e029-107d-439d-84a8-42242e395666",
+              "name": "CEP",
+              "value": "={{ $('Filtrando Info').item.json.endereco.cep.replace(/\\D/g, '') }}",
+              "type": "string"
+            },
+            {
+              "id": "da81f0e1-19fd-474c-bd83-40dd5cf95ae5",
+              "name": "Cidade",
+              "value": "={{ $json.cidade }}",
+              "type": "string"
+            },
+            {
+              "id": "bc968d37-112c-4ef3-8d80-6a6c9b43a184",
+              "name": "UF",
+              "value": "={{ $json.uf }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4992,
+        976
+      ],
+      "id": "9f6e6b8a-14ab-4183-901d-39bc73f6f874",
+      "name": "Dados Usuário"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "\"Utilize esta ferramenta para salvar, atualizar ou listar os dados técnicos da receita do cliente (OD, OE, DNP, Adição). Use sempre que o cliente enviar uma foto da receita ou informar um dado técnico novo. O valor deve ser um JSON.\"",
+        "operation": "set",
+        "key": "=receita_{{ $('Filtrando Campos').item.json.Telefone }}",
+        "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Value', ``, 'string') }}",
+        "expire": true,
+        "ttl": 600
+      },
+      "type": "n8n-nodes-base.redisTool",
+      "typeVersion": 1,
+      "position": [
+        4208,
+        400
+      ],
+      "id": "28e7d4f8-8c55-4159-9d80-8a7fc91df50e",
+      "name": "Gerenciar Dados Receita",
+      "credentials": {
+        "redis": {
+          "id": "SGKfC5MDPRPK2vZw",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "base64",
+        "options": {
+          "fileName": "={{ $json.fileName }}"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        3648,
+        224
+      ],
+      "id": "2b28263e-ae96-4643-96de-2376b3201db6",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "jsCode": "for (const item of $input.all()) {\n  try {\n    // 1. Primeiro, transformamos a string 'receita_cliente' em um objeto real\n    const receitaObjeto = JSON.parse(item.json.receita_cliente);\n\n    // 2. Mapeamos os campos técnicos usando o objeto que acabamos de criar\n    const campos = [\n      { label: \"OD Esf:\", valor: receitaObjeto.od_esferico },\n      { label: \"OD Cil:\", valor: receitaObjeto.od_cilindrico },\n      { label: \"OD Eixo:\", valor: receitaObjeto.od_eixo },\n      { label: \"OE Esf:\", valor: receitaObjeto.oe_esferico },\n      { label: \"OE Cil:\", valor: receitaObjeto.oe_cilindrico },\n      { label: \"OE Eixo:\", valor: receitaObjeto.oe_eixo },\n      { label: \"DNP:\", valor: receitaObjeto.dnp },\n      { label: \"Add:\", valor: receitaObjeto.adicao }\n    ];\n\n    // 3. Filtra apenas o que não for nulo/vazio e que não seja a string \"null\"\n    const dadosFiltrados = campos\n      .filter(c => \n        c.valor !== null && \n        c.valor !== undefined && \n        c.valor !== \"\" && \n        c.valor !== \"null\"\n      )\n      .map(c => `${c.label} ${c.valor}`)\n      .join(\" | \");\n\n    // 4. Salva o resultado final e também separa os campos na raiz (opcional)\n    item.json.descricao_formatada = \"DADOS TÉCNICOS: \" + (dadosFiltrados || \"Não informados\");\n    \n    // Isso garante que os campos individuais também fiquem disponíveis para o n8n\n    Object.assign(item.json, receitaObjeto);\n\n  } catch (error) {\n    item.json.descricao_formatada = \"DADOS TÉCNICOS: Erro ao ler formato da receita\";\n  }\n}\n\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5920,
+        960
+      ],
+      "id": "16b67585-7dfe-49ce-9a0e-cdc3c9065512",
+      "name": "Dados Receita"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "receita_cliente",
+        "key": "=receita_{{ $('Filtrando Campos').item.json.Telefone }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        5712,
+        960
+      ],
+      "id": "2ef5727f-d2dc-41a7-8b03-1909df16252e",
+      "name": "Descrição",
+      "credentials": {
+        "redis": {
+          "id": "SGKfC5MDPRPK2vZw",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "aaffb0d4-a8bc-46cc-b6eb-9bda56af65b6",
+              "leftValue": "={{ $json.carrinho }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4752,
+        144
+      ],
+      "id": "aa96e989-fb52-432e-ab2e-f3b51162bcd1",
+      "name": "Carrinho?"
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "=carrinho_{{ $('Filtrando Campos').item.json.Telefone }}",
+        "value": "={{ JSON.stringify($json.pedido) }}",
+        "expire": true,
+        "ttl": 300
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        5168,
+        240
+      ],
+      "id": "f0d6d86b-832e-4743-967e-0da536872629",
+      "name": "Salvar Pedido",
+      "credentials": {
+        "redis": {
+          "id": "SGKfC5MDPRPK2vZw",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "61bbac58-4af8-44d9-9707-543d6ec97610",
+              "name": "Receita",
+              "value": "={{ $json.descricao_formatada }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        6112,
+        960
+      ],
+      "id": "03a791b4-36df-4260-a0c0-30f4652e5ad0",
+      "name": "Receita"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "busca_carrinho",
+        "key": "=carrinho_{{ $('Filtrando Campos').item.json.Telefone }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        6320,
+        960
+      ],
+      "id": "799054db-ec09-4b5c-90e5-d4fd80ba598d",
+      "name": "Busca Pedido",
+      "credentials": {
+        "redis": {
+          "id": "SGKfC5MDPRPK2vZw",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "let raw = $input.first().json.busca_carrinho;\n\nlet parsed = {};\n\ntry {\n  parsed = JSON.parse(raw);\n} catch (e) {\n  parsed = {};\n}\n\nreturn [{\n  json: {\n    itens: parsed.itens || [],\n    total: parsed.total || 0,\n    forma_pagamento: parsed.forma_pagamento || \"\",\n    parcelas: parsed.parcelas || \"\",\n    descricao: parsed.descricao || \"\"\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6528,
+        960
+      ],
+      "id": "4a23c0b0-fca1-4f86-98ea-c95a8e8f2d1b",
+      "name": "Formaliza Pedido"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "=itens",
+        "options": {
+          "includeBinary": false
+        }
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        6736,
+        1040
+      ],
+      "id": "95be798f-2915-4e1a-8eb9-e8e09553f200",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        7152,
+        992
+      ],
+      "id": "37d81a7a-35a5-4548-a5bf-2e3874636b7c",
+      "name": "Combine Info"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\n// Mapeamos os itens para extrair a estrutura desejada\nconst resultado = items.map(item => {\n  const dadosRaiz = item.json;\n  const produtoDetalhe = dadosRaiz.data?.[0];\n\n  return {\n    produto: {\n      // Pega o ID de dentro da array 'data', se não existir deixa nulo\n      id: produtoDetalhe?.id || null \n    },\n    // Pega a quantidade da raiz\n    quantidade: dadosRaiz.quantidade,\n    // Pega o preço unitário da raiz\n    valor: dadosRaiz.preco_unitario,\n    forma_pagamento: $('Formaliza Pedido').first().json.forma_pagamento,\n    // Pega o nome da raiz ou do detalhe\n    descricaoDetalhada: dadosRaiz.nome\n  };\n});\n\n// Retorna no formato que o n8n espera (um único objeto contendo a lista)\nreturn [{\n  json: {\n    itens: resultado\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        7312,
+        960
+      ],
+      "id": "ce994d54-3447-40f9-ae0d-de54a57d4cb8",
+      "name": "Encerrando Proposta"
+    },
+    {
+      "parameters": {
+        "url": "https://www.bling.com.br/Api/v3/produtos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "limite",
+              "value": "1"
+            },
+            {
+              "name": "codigo",
+              "value": "={{ $json.sku }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        6960,
+        896
+      ],
+      "id": "826374a2-60f6-4cb5-82af-e595084945a6",
+      "name": "Estoque Produtos",
+      "alwaysOutputData": true,
+      "credentials": {
+        "oAuth2Api": {
+          "id": "Lc43rqs5kHTYGhxY",
+          "name": "BLING"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://www.bling.com.br/Api/v3/pedidos/vendas/{{ $('Criar Pedido de Venda').item.json.data.id }}/situacoes/15",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        8848,
+        736
+      ],
+      "id": "55ae848b-0510-49ad-bfb2-965511817630",
+      "name": "Altera Situação",
+      "credentials": {
+        "oAuth2Api": {
+          "id": "Lc43rqs5kHTYGhxY",
+          "name": "BLING"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 3
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        8640,
+        736
+      ],
+      "id": "152aabd0-b602-4f7f-afed-1ed2e0b08164",
+      "name": "Wait",
+      "webhookId": "5e1df217-aa60-4ae4-8c6e-bdeb627bb874"
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        9056,
+        736
+      ],
+      "id": "c5594bd3-e3cc-484c-8f4d-367b26174256",
+      "name": "Wait1",
+      "webhookId": "5e1df217-aa60-4ae4-8c6e-bdeb627bb874"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "OTICA SION",
+        "remoteJid": "={{ $('Filtrando Campos').item.json.Telefone }}",
+        "messageText": "={{ $('Pedido Whatsapp').item.json.mensagem }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        9872,
+        736
+      ],
+      "id": "8dfafc7a-783f-4abb-b205-a71d9e67a99a",
+      "name": "Envio de Proposta",
+      "credentials": {
+        "evolutionApi": {
+          "id": "0MA8oWDPMVFvANAM",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\nconst carrinho = data.carrinho || [];\n\n// calcula total\nconst total = carrinho.reduce((acc, item) => {\n  return acc + (item.preco_unitario * item.quantidade);\n}, 0);\n\n// descrição\nconst descricao = carrinho.map(i => i.nome).join(\" + \");\n\n// estrutura do pedido final\nconst pedido = {\n  itens: carrinho,\n  total: total,\n  descricao: descricao,\n  forma_pagamento: $input.first().json.forma_pagamento,\n  parcelas: $input.first().json.parcelas\n};\n\n// 🔥 RETORNA 2 JSONS SEPARADOS\nreturn [\n  {\n    json: {\n      tipo: \"estado\",\n      mensagem: data.mensagem,\n      encaminhamento: data.encaminhamento,\n      resumo: data.resumo,\n      primeira_mensagem: data.primeira_mensagem,\n      envio_catalogo: data.envio_catalogo,\n      carrinho: carrinho,\n      valor_pagamento: data.valor_pagamento,\n      pedido: pedido,\n      descricao_pagamento: data.descricao_pagamento,\n      gerar_pagamento: data.gerar_pagamento,\n      registrar_proposta: data.registrar_proposta\n    }\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4960,
+        240
+      ],
+      "id": "3b876d7a-13d5-48de-97ae-a50b1fdadc0c",
+      "name": "Formata Carrinho"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.itens[0].forma_pagamento }}",
+                    "rightValue": "credit_card",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "27427645-3d18-4846-a059-8cc2cb5726e0"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Cartão"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "ad9d94bf-361c-47be-8804-85c44841b98f",
+                    "leftValue": "={{ $json.itens[0].forma_pagamento }}",
+                    "rightValue": "Pix",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Pix"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        7520,
+        960
+      ],
+      "id": "658d0a65-f615-47b0-8f87-b0ca70d988ab",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2aa64c08-0584-4458-af13-bf223654a358",
+              "name": "id_pag",
+              "value": "4999510",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        7728,
+        800
+      ],
+      "id": "6970e656-9d75-496c-af9e-058a548015d7",
+      "name": "ID CARD"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2aa64c08-0584-4458-af13-bf223654a358",
+              "name": "id_pag",
+              "value": "9850473",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        7728,
+        1088
+      ],
+      "id": "3ce575c7-e8e0-4369-8260-4b7345990fc3",
+      "name": "ID PIX"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.bling.com.br/Api/v3/pedidos/vendas",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"data\": \"{{ $now.format('yyyy-MM-dd') }}\",\n  \"dataSaida\": \"{{ $now.format('yyyy-MM-dd') }}\",\n  \"dataPrevista\": \"{{ $now.plus({ days: 7 }).format('yyyy-MM-dd') }}\",\n\n  \"contato\": {\n    \"id\": {{ $('Busca Cliente').item.json.data[0].id }}\n  },\n\n  \"observacoes\": {{ JSON.stringify($json.descricao_formatada) }},\n\n  \"itens\": {{ JSON.stringify($('Switch1').item.json.itens) }},\n\n  \"parcelas\": [\n    {\n      \"dataVencimento\": \"{{ $now.plus({ days: 30 }).format('yyyy-MM-dd') }}\",\n      \"valor\": {{ Number($('Formaliza Pedido').item.json.total) }},\n      \"observacoes\": \"Pagamento via link (Asaas) em até {{ $('Formaliza Pedido').item.json.parcelas }}x sem juros\",\n      \"formaPagamento\": {\n        \"id\": {{ $json.id_pag }}\n      }\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        8416,
+        736
+      ],
+      "id": "53e11f5f-42b6-48de-b8a8-a27d46e74c4c",
+      "name": "Criar Pedido de Venda",
+      "credentials": {
+        "oAuth2Api": {
+          "id": "Lc43rqs5kHTYGhxY",
+          "name": "BLING"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://www.bling.com.br/Api/v3/pedidos/vendas/{{ $('Criar Pedido de Venda').item.json.data.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        9280,
+        736
+      ],
+      "id": "265475d1-a3f5-4ac7-a1fd-a843530bedfa",
+      "name": "Busca Pedido Final",
+      "credentials": {
+        "oAuth2Api": {
+          "id": "Lc43rqs5kHTYGhxY",
+          "name": "BLING"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        7984,
+        960
+      ],
+      "id": "7017dd83-653d-4060-9949-029d5ab1214c",
+      "name": "Wait3",
+      "webhookId": "0409ec77-7cfd-4a5a-a735-664e93f4e730"
+    },
+    {
+      "parameters": {
+        "jsCode": "// pega pedido (string → objeto)\nconst pedido = JSON.parse($('Busca Pedido').first().json.busca_carrinho);\n\n// pega receita\nconst receita = $('Dados Receita').first().json.descricao_formatada || \"Receita não informada\";\n\n// monta lista de itens\nconst itensFormatados = pedido.itens.map(item => {\n  return `${item.nome} R$ ${item.preco_unitario.toFixed(2).replace('.', ',')}`;\n}).join('\\n');\n\n// parcelas\nconst parcelas = pedido.parcelas || \"1\";\n\n// total formatado\nconst total = pedido.total.toFixed(2).replace('.', ',');\n\n// descrição final\nconst descricaoFinal = `\n${itensFormatados}\nFrete Grátis + 1 ano de garantia\n\nR$ ${total} em até ${parcelas}x sem juros\n\nRECEITA:\n${receita}\n`.trim();\n\nconst id_pag = $('ID CARD').first().json.id_pag || $('ID PIX').first().json.id_pag;\n\nreturn [{\n  json: {\n    descricao_formatada: descricaoFinal,\n    id_pag: id_pag\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        8160,
+        736
+      ],
+      "id": "01587e5b-b1fb-45ba-bd43-4b4c9c77371d",
+      "name": "Descrição Nota"
+    },
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "operation": "read-messages",
+        "instanceName": "=OTICA SION",
+        "remoteJid": "={{ $('Filtrando Campos').item.json.Telefone }}",
+        "messageId": "={{ $('Whatsapp').item.json.body.data.key.id }}"
+      },
+      "id": "17e01399-8b5e-47dc-afcf-53b196be6a21",
+      "name": "Marcar Lidas (Pedido)",
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        9696,
+        736
+      ],
+      "credentials": {
+        "evolutionApi": {
+          "id": "0MA8oWDPMVFvANAM",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const pedido = JSON.parse($('Busca Pedido').first().json.busca_carrinho);\nconst dados = $('Busca Pedido Final').first().json.data;\n\nfunction formatBRL(v) {\n  return Number(v).toFixed(2).replace('.', ',');\n}\n\nfunction formatDateBR(dateStr) {\n  const d = new Date(dateStr);\n  return d.toLocaleDateString('pt-BR');\n}\n\nconst itens = pedido.itens.map(i =>\n  `- ${i.nome} — R$ ${formatBRL(i.preco_unitario)}`\n).join('\\n');\n\nconst parcelas = Number(pedido.parcelas || 1);\nconst pagamento = parcelas > 1\n  ? `em até ${parcelas}x sem juros`\n  : `à vista`;\n\nconst mensagem = `\n🧾 *Resumo do seu pedido*\n\n📦 *Itens:*\n${itens}\n\n💰 *Total:* R$ ${formatBRL(pedido.total)}\n💳 *Pagamento:* ${pagamento}\n\n📅 *Entrega prevista:* ${formatDateBR(dados.dataPrevista)}\n🚚 *Frete:* Grátis\n\nPodemos prosseguir para o pagamento?\n`.trim();\n\nreturn [{\n  json: {\n    mensagem\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        9488,
+        736
+      ],
+      "id": "27d9bc67-fb52-4552-9fd8-877178e5177e",
+      "name": "Pedido Whatsapp"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Filtrando Campos": {
+      "main": [
+        [
+          {
+            "node": "Se mensagem não for do assistente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Se mensagem não for do assistente": {
+      "main": [
+        [
+          {
+            "node": "Horário",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Espera Assistente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Whatsapp": {
+      "main": [
+        [
+          {
+            "node": "RandTimer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar texto Final": {
+      "main": [
+        [
+          {
+            "node": "EsperaFinal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar Mensagem de Aviso": {
+      "main": [
+        [
+          {
+            "node": "Ler mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca Status": {
+      "main": [
+        [
+          {
+            "node": "Get Perfil",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Espera Normal",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tipo Mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tipo Mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manter Consistencia": {
+      "main": [
+        [
+          {
+            "node": "Busca Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assegurando Status": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RedisBD": {
+      "ai_memory": [
+        [
+          {
+            "node": "Agente Gemini",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar mensagens como lidas": {
+      "main": [
+        [
+          {
+            "node": "Enviar texto Final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente Gemini",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente Gemini": {
+      "main": [
+        [
+          {
+            "node": "Formatando Mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Espera Assistente": {
+      "main": [
+        [
+          {
+            "node": "Redis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Horário": {
+      "main": [
+        [
+          {
+            "node": "Escolha Horario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler Horario": {
+      "main": [
+        [
+          {
+            "node": "Enviar texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escolha Horario": {
+      "main": [
+        [
+          {
+            "node": "Manter Consistencia",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ler Horario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording": {
+      "main": [
+        [
+          {
+            "node": "Agente Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tipo Mensagem": {
+      "main": [
+        [
+          {
+            "node": "Agente Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Request Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pausa": {
+      "main": [
+        [
+          {
+            "node": "Filtrando Campos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RandTimer": {
+      "main": [
+        [
+          {
+            "node": "Pausa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formatando Mensagem": {
+      "main": [
+        [
+          {
+            "node": "Valores Campos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lendo ultima mensagem": {
+      "main": [
+        [
+          {
+            "node": "Envio Final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Envio Final": {
+      "main": [
+        [
+          {
+            "node": "Timer Final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Timer Final": {
+      "main": [
+        [
+          {
+            "node": "Status Atendimento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler Primeira Mensagem": {
+      "main": [
+        [
+          {
+            "node": "Enviar Boas Vindas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar Boas Vindas": {
+      "main": [
+        []
+      ]
+    },
+    "Primeira Interação?": {
+      "main": [
+        [
+          {
+            "node": "Ler Primeira Mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "envio mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valores Campos": {
+      "main": [
+        [
+          {
+            "node": "Carrinho?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escolha Caminho": {
+      "main": [
+        [
+          {
+            "node": "Lendo ultima mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Primeira Interação?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar mensagem": {
+      "main": [
+        [
+          {
+            "node": "Enviar Catalogo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Salvar Perfil Cliente": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente Gemini",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Perfil": {
+      "main": [
+        [
+          {
+            "node": "Ajeitando Json",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ajeitando Json": {
+      "main": [
+        [
+          {
+            "node": "Assegurando Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar Link Pagamento": {
+      "main": [
+        []
+      ]
+    },
+    "Marcar Lidas (Pagamento)": {
+      "main": [
+        [
+          {
+            "node": "Enviar Link Pagamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar Link Pagamento": {
+      "main": [
+        []
+      ]
+    },
+    "Cotar Frete": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente Gemini",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request Image": {
+      "main": [
+        [
+          {
+            "node": "Convert Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert Image": {
+      "main": [
+        [
+          {
+            "node": "Analyze an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze an image": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Agente Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Caminhos": {
+      "main": [
+        [
+          {
+            "node": "Enviar mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Acessa Perfil",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "envio mensagem": {
+      "main": [
+        [
+          {
+            "node": "Marcar mensagens como lidas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Caminhos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Acessa Perfil": {
+      "main": [
+        [
+          {
+            "node": "Filtrando Info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrando Info": {
+      "main": [
+        [
+          {
+            "node": "Agente Endereço",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cadastrado?": {
+      "main": [
+        [
+          {
+            "node": "Descrição",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Cria Cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca Cliente": {
+      "main": [
+        [
+          {
+            "node": "Cadastrado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cria Cliente": {
+      "main": [
+        [
+          {
+            "node": "Descrição",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente Endereço",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Agente Endereço",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente Endereço": {
+      "main": [
+        [
+          {
+            "node": "Endereço Padronizado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Endereço Padronizado": {
+      "main": [
+        [
+          {
+            "node": "Dados Usuário",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dados Usuário": {
+      "main": [
+        [
+          {
+            "node": "Busca Cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerenciar Dados Receita": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente Gemini",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dados Receita": {
+      "main": [
+        [
+          {
+            "node": "Receita",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Descrição": {
+      "main": [
+        [
+          {
+            "node": "Dados Receita",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Carrinho?": {
+      "main": [
+        [
+          {
+            "node": "Escolha Caminho",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Formata Carrinho",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Salvar Pedido": {
+      "main": [
+        [
+          {
+            "node": "Escolha Caminho",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Receita": {
+      "main": [
+        [
+          {
+            "node": "Busca Pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca Pedido": {
+      "main": [
+        [
+          {
+            "node": "Formaliza Pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formaliza Pedido": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Estoque Produtos",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Combine Info",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Combine Info": {
+      "main": [
+        [
+          {
+            "node": "Encerrando Proposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Encerrando Proposta": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Estoque Produtos": {
+      "main": [
+        [
+          {
+            "node": "Combine Info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Altera Situação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Altera Situação": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Busca Pedido Final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formata Carrinho": {
+      "main": [
+        [
+          {
+            "node": "Salvar Pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "ID CARD",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ID PIX",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ID CARD": {
+      "main": [
+        [
+          {
+            "node": "Wait3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ID PIX": {
+      "main": [
+        [
+          {
+            "node": "Wait3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar Pedido de Venda": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca Pedido Final": {
+      "main": [
+        [
+          {
+            "node": "Pedido Whatsapp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait3": {
+      "main": [
+        [
+          {
+            "node": "Descrição Nota",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Descrição Nota": {
+      "main": [
+        [
+          {
+            "node": "Criar Pedido de Venda",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar Lidas (Pedido)": {
+      "main": [
+        [
+          {
+            "node": "Envio de Proposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedido Whatsapp": {
+      "main": [
+        [
+          {
+            "node": "Marcar Lidas (Pedido)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "1cba2c97-8851-42fb-a9e7-3174048f968d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0ef695f8ab7e8768fcc06f975bfee126f244595e39d40ccd98b4a1df843692c5"
+  },
+  "id": "O5YgphphIPThUTOL",
+  "tags": []
+}
